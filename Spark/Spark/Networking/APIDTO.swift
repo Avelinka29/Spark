@@ -179,6 +179,11 @@ struct AIProjectMatchDTO: Decodable, Identifiable {
 }
 
 struct AIFeedbackRequest: Encodable { let helpful: Bool }
+struct AIFeedbackDTO: Decodable {
+    let projectID: UUID
+    let helpful: Bool
+    enum CodingKeys: String, CodingKey { case projectID = "project_id", helpful }
+}
 
 struct ProjectDTO: Codable {
     let id: UUID?

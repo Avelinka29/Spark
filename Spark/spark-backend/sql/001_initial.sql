@@ -11,6 +11,7 @@ CREATE TABLE users (
     name VARCHAR(120) NOT NULL,
     username VARCHAR(32) UNIQUE,
     birth_date DATE,
+    personal_goal VARCHAR(200) NOT NULL DEFAULT '',
     region VARCHAR(120) NOT NULL DEFAULT '',
     bio TEXT NOT NULL DEFAULT '',
     skills VARCHAR[] NOT NULL DEFAULT '{}',

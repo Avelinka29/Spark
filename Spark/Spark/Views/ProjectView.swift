@@ -63,8 +63,8 @@ struct ProjectView: View {
                                     }.buttonStyle(.plain)
                                     HStack {
                                         Text("Подходит?").font(.caption).foregroundStyle(.secondary)
-                                        Button("Да") { Task { await store.sendAIFeedback(projectID: project.id, helpful: true) } }
-                                        Button("Нет") { Task { await store.sendAIFeedback(projectID: project.id, helpful: false) } }
+                                        Button(store.aiFeedback[project.id] == true ? "✓ Да" : "Да") { Task { await store.sendAIFeedback(projectID: project.id, helpful: true) } }
+                                        Button(store.aiFeedback[project.id] == false ? "✓ Нет" : "Нет") { Task { await store.sendAIFeedback(projectID: project.id, helpful: false) } }
                                         if store.aiFeedback[project.id] != nil {
                                             Text("Спасибо за отзыв").font(.caption).foregroundStyle(.secondary)
                                         }
@@ -250,7 +250,7 @@ private struct ProjectSummary: View {
     }
 }
 
-private struct ProjectDetailsView: View {
+struct ProjectDetailsView: View {
     let project: Project
     let store: ProjectStore
     let isOwner: Bool

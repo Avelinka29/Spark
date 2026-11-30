@@ -37,6 +37,7 @@ class User(Base):
     email_verified: Mapped[bool] = mapped_column(Boolean, default=False)
     name: Mapped[str] = mapped_column(String(120))
     birth_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    personal_goal: Mapped[str] = mapped_column(String(200), default="", server_default="")
     username: Mapped[str | None] = mapped_column(String(32), unique=True, index=True, nullable=True)
     region: Mapped[str] = mapped_column(String(120), default="")
     bio: Mapped[str] = mapped_column(Text, default="")

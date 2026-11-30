@@ -37,6 +37,9 @@ final class ProjectStore {
         aiMessage = nil
         defer { aiIsLoading = false }
         do {
+            if let feedback: [AIFeedbackDTO] = try? await APIClient.shared.send(path: "recommendations/projects/feedback", token: token) {
+                aiFeedback = Dictionary(uniqueKeysWithValues: feedback.map { ($0.projectID, $0.helpful) })
+            }
             // Refresh candidates before matching so newly added projects can be displayed.
             let currentProjects: [ProjectDTO] = try await APIClient.shared.send(path: "projects")
             projects = currentProjects.map { $0.makeProject() }

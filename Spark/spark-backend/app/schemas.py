@@ -286,6 +286,10 @@ class ProfileResponse(BaseModel):
     portfolio_public: bool = True
 
 
+class PersonalGoalUpdate(BaseModel):
+    goal: str = Field(max_length=200)
+
+
 class PortfolioVisibilityUpdate(BaseModel):
     portfolio_public: bool
 

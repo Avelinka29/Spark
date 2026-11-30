@@ -26,6 +26,12 @@ async def test_follows_are_private_and_feed_uses_current_matching_data() -> None
         headers = {"Authorization": f"Bearer {create_access_token(user_id)}"}
         other_headers = {"Authorization": f"Bearer {create_access_token(other_id)}"}
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+            assert (await client.get("/api/v1/profile/goal", headers=headers)).json() == {"goal": ""}
+            assert (await client.put("/api/v1/profile/goal", headers=headers, json={"goal": "  Swift  "})).json() == {"goal": "Swift"}
+            assert (await client.get("/api/v1/profile/goal", headers=other_headers)).json() == {"goal": ""}
+            assert "personal_goal" not in (await client.get(f"/api/v1/profiles/{user_id}", headers=other_headers)).json()
+            assert (await client.put("/api/v1/profile/goal", headers=headers, json={"goal": "x" * 201})).status_code == 422
+            assert (await client.put("/api/v1/profile/goal", headers=headers, json={"goal": ""})).json() == {"goal": ""}
             first = await client.post("/api/v1/follows", headers=headers, json={"kind": "topic", "value": "EdTech"})
             duplicate = await client.post("/api/v1/follows", headers=headers, json={"kind": "topic", "value": "edtech"})
             assert first.status_code == 200 and duplicate.json()["id"] == first.json()["id"]
@@ -44,6 +50,11 @@ async def test_follows_are_private_and_feed_uses_current_matching_data() -> None
             assert feedback.status_code == 204
             feedback_update = await client.put(f"/api/v1/recommendations/projects/{project_id}/feedback", headers=headers, json={"helpful": True})
             assert feedback_update.status_code == 204
+            saved_feedback = await client.get("/api/v1/recommendations/projects/feedback", headers=headers)
+            assert saved_feedback.status_code == 200
+            assert {"project_id": str(project_id), "helpful": True} in saved_feedback.json()
+            assert (await client.get("/api/v1/recommendations/projects/feedback", headers=other_headers)).json() == []
+            assert (await client.get("/api/v1/recommendations/projects/feedback")).status_code == 401
             from app.models import RecommendationFeedback
             from sqlalchemy import select
             async with SessionFactory() as session:

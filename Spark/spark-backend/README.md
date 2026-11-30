@@ -44,6 +44,7 @@ docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U spark -d spark < sql/
 docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U spark -d spark < sql/021_event_registration.sql
 docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U spark -d spark < sql/022_organization_follows.sql
 docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U spark -d spark < sql/023_profile_birth_date.sql
+docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U spark -d spark < sql/024_personal_goal.sql
 ```
 
 For older databases, inspect the schema and apply the missing numbered SQL files in
@@ -153,7 +154,7 @@ explanations and builds reasons from literal matches with profile skills, intere
 and open roles. Candidates without such evidence are excluded; this conservative
 check can miss relevant synonyms. Exact-match recommendations continue to work if AI is off.
 Users can record whether an AI match was helpful; feedback is stored per user and
-project but does not yet change recommendation ranking.
+project and is restored when the user opens AI matching again, but does not yet change recommendation ranking.
 
 To try locally, install and run Ollama separately and choose a multilingual model
 appropriate for the machine, for example `ollama pull qwen2.5:1.5b`. This downloads
@@ -170,6 +171,8 @@ returns an unavailable response; it never silently falls back to another provide
 Ollama should remain private. Production requires an HTTPS endpoint and appropriate
 access controls; do not expose an unauthenticated model server to the public Internet.
 The current adapter targets local Ollama structured output, not a generic cloud API.
+
+To start the local backend and Ollama together after a restart, run `sh start-local-stack.sh` from this directory. This does not reset the database. Docker Desktop must be running; the model and AI settings must already be configured as described above. The script starts Ollama in the background and writes its log under the temporary directory. It does not install an automatic startup service.
 
 For the user-local macOS installation, start the model service in a separate terminal
 with `sh start-local-ai.sh`. The script uses CPU mode to work when Metal access is
@@ -226,3 +229,5 @@ Only the owner can accept or reject applications; a user cannot apply to their o
 project. A team chat is created after every role has an accepted applicant. Demo
 projects have a demonstration owner who does not review applications; use real
 accounts and a user-created project to test the complete flow.
+
+The personal goal is stored per account, can be removed by the user, and is not included in public profiles. Matching remains word-based and is recomputed when building the route.

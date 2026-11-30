@@ -247,39 +247,9 @@ struct SubscribedProjectView: View {
     let project: Project
     let store: ProjectStore
     let currentUserID: UUID?
-    @State private var showReport = false
 
     var body: some View {
-        let current = store.projects.first { $0.id == project.id } ?? project
-        List {
-            Section("О проекте") {
-                Text(current.summary)
-                Label(current.ownerRole, systemImage: "person")
-            }
-            Section("Роли") {
-                ForEach(current.vacancies) { role in
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(role.title).font(.headline)
-                        Text(role.roleDescription).foregroundStyle(.secondary)
-                        if project.ownerID != currentUserID {
-                        Button(role.isActive ? "Откликнуться" : role.status) {
-                            Task { await store.join(projectID: project.id, vacancyID: role.id) }
-                        }.disabled(!role.isActive)
-                        }
-                    }
-                }
-            }
-            if let error = store.errorMessage { Text(error).foregroundStyle(.red) }
-            if project.ownerID != currentUserID, store.reportToken != nil {
-                Button("Пожаловаться на проект") { showReport = true }
-                    .foregroundStyle(.secondary)
-            }
-        }
-        .navigationTitle(project.title)
-        .navigationBarTitleDisplayMode(.inline)
-        .task { await store.load() }
-        .sheet(isPresented: $showReport) {
-            if let token = store.reportToken { ContentReportView(token: token, kind: "project", targetID: project.id) }
-        }
+        ProjectDetailsView(project: project, store: store, isOwner: project.ownerID == currentUserID)
+            .task { await store.load() }
     }
 }

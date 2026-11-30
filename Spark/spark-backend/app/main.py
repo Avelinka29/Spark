@@ -56,6 +56,7 @@ from .schemas import (
     TeamWorkspaceData,
     ProfileResponse,
     ProfileUpdate,
+    PersonalGoalUpdate,
     PublicProfileResponse,
     PortfolioProject,
     PortfolioEvent,
@@ -860,6 +861,13 @@ async def recommend_projects(user: User = Depends(current_user),
         raise HTTPException(status_code=503, detail="AI recommendations temporarily unavailable") from error
 
 
+@app.get("/api/v1/recommendations/projects/feedback")
+async def list_recommendation_feedback(user: User = Depends(current_user),
+                                       session: AsyncSession = Depends(get_session)) -> list[dict]:
+    feedback = await session.scalars(select(RecommendationFeedback).where(RecommendationFeedback.user_id == user.id))
+    return [{"project_id": item.project_id, "helpful": item.helpful} for item in feedback]
+
+
 @app.put("/api/v1/recommendations/projects/{project_id}/feedback", status_code=status.HTTP_204_NO_CONTENT)
 async def recommendation_feedback(project_id: uuid.UUID, payload: RecommendationFeedbackRequest,
                                   user: User = Depends(current_user), session: AsyncSession = Depends(get_session)) -> None:
@@ -1187,6 +1195,19 @@ async def cancel_application(
         raise HTTPException(status_code=409, detail="Accepted application cannot be cancelled")
     await session.delete(application)
     await session.commit()
+
+
+@app.get("/api/v1/profile/goal")
+async def get_personal_goal(user: User = Depends(current_user)) -> dict[str, str]:
+    return {"goal": user.personal_goal}
+
+
+@app.put("/api/v1/profile/goal")
+async def update_personal_goal(payload: PersonalGoalUpdate, user: User = Depends(current_user),
+                               session: AsyncSession = Depends(get_session)) -> dict[str, str]:
+    user.personal_goal = payload.goal.strip()
+    await session.commit()
+    return {"goal": user.personal_goal}
 
 
 @app.get("/api/v1/profile/me", response_model=ProfileResponse)

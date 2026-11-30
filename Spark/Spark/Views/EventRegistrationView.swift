@@ -22,6 +22,7 @@ struct EventRegistrationView: View {
     @State private var message = ""
     @State private var registration: EventRegistrationDTO?
     @State private var loading = false
+    @State private var loaded = false
     @State private var error: String?
 
     var body: some View {
@@ -36,7 +37,7 @@ struct EventRegistrationView: View {
                         Button("Отменить заявку", role: .destructive) { Task { await cancel() } }
                             .disabled(loading)
                     }
-                } else {
+                } else if loaded {
                     Section("Данные участника") {
                         TextField("Имя", text: $name)
                         TextField("Email", text: $email).keyboardType(.emailAddress)
@@ -51,7 +52,10 @@ struct EventRegistrationView: View {
                     }
                 }
                 if loading { ProgressView() }
-                if let error { Text(error).foregroundStyle(.red) }
+                if let error {
+                    Text(error).foregroundStyle(.red)
+                    if !loaded { Button("Повторить загрузку") { Task { await load() } }.disabled(loading) }
+                }
             }
             .navigationTitle("Заявка на событие")
             .navigationBarTitleDisplayMode(.inline)
@@ -70,6 +74,7 @@ struct EventRegistrationView: View {
             name = loadedProfile.name
             email = loadedProfile.email
             registration = loadedRegistration
+            loaded = true
             error = nil
         } catch { self.error = error.localizedDescription }
     }
